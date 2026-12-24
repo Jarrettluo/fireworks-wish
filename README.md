@@ -6,6 +6,8 @@ Type a name, and fireworks write it in the sky. Then send the link: the other pe
 
 **[Try it → yorben.me/new-year](https://yorben.me/new-year/)**
 
+For a birthday they get a cake first, with candles to blow out: [yorben.me/birthday](https://yorben.me/birthday/)
+
 ![A name and "Happy New Year" written in golden sparks above a snowy village at night, with fireworks and their reflection in a frozen lake](media/fireworks.webp)
 
 - **No dependencies, no build step.** Plain JavaScript and Canvas 2D, about 25 KB compressed. Open `index.html` and it works.
