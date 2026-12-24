@@ -8,6 +8,8 @@
 
 生日版：先收到一个蛋糕，吹灭蜡烛后名字在夜空中绽放：[yorben.me/birthday/zh](https://yorben.me/birthday/zh/)
 
+![吹灭蛋糕上的蜡烛，然后烟花写出“小雨”和“生日快乐”](media/birthday-zh.webp)
+
 ![金色火花在雪村夜空中写出名字和“Happy New Year”，烟花倒映在冰湖上](media/fireworks.webp)
 
 - **没有依赖，不用构建。** 纯 JavaScript + Canvas 2D，压缩后约 25 KB，双击 `index.html` 就能运行。
