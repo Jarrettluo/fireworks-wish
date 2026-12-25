@@ -36,7 +36,8 @@
   function link(v) {
     var h = new URLSearchParams();
     h.set('lang', T.lang || 'zh');
-    if (v.to) h.set('to', v.to); if (v.from) h.set('by', v.from); if (v.m && v.m !== hello) h.set('msg', v.m);
+    // msg 一律写进链接（哪怕等于默认的「新年快乐」）——分享卡里的二维码要能还原这一场祝福
+    if (v.to) h.set('to', v.to); if (v.from) h.set('by', v.from); if (v.m) h.set('msg', v.m);
     return location.origin + location.pathname + '?' + h.toString().replace(/\+/g, '%20');
   }
   // Puts a name in a sentence; in Japanese a name that already has an honorific does not get a second one.
@@ -244,7 +245,9 @@
       env.classList.remove('gone');
     });
 
-    $('card').addEventListener('click', openPoster);
+    // 注意：必须包一层函数传 got。直接把 openPoster 当 listener 会把 click 事件当 v 传进去，
+    // link(v) 读不到 to/by/msg → 卡片二维码就成了裸地址（实测踩过）。
+    $('card').addEventListener('click', function () { openPoster(got); });
   } else {
     var pre = hash(); if (pre.to || pre.from || pre.m) { form.elements.to.value = pre.to; form.elements.from.value = pre.from; form.elements.m.value = pre.m; }
     F.loop(true);

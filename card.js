@@ -59,7 +59,7 @@
 
     // 左下：署名 + 日期
     x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    var from = v.from ? (T.shareFrom || '').replace('{from}', v.from) : (T.shareSomeone || '');
+    var from = v.from ? (T.cardfrom || '').replace('{from}', v.from) : (T.cardfromSomeone || '');
     var maxW = qx - PAD - 46;
     var fs = 46;
     while (fs > 30 && x.measureText ? (x.font = sans(fs, 650), x.measureText(from).width > maxW) : false) fs -= 2;
