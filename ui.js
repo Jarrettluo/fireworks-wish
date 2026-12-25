@@ -153,6 +153,35 @@
       lit = false;
       env.classList.remove('gone');
     });
+
+    // 分享卡片：把当前这一幕合成为一张 9:16 图，带二维码
+    var sheet = $('sheet'), sheetImg = $('sheet-img'), sheetTip = $('sheet-tip'), sheetSave = $('sheet-save'), sheetClose = $('sheet-close');
+    if (sheet) {
+      sheetTip.textContent = T.cardhint || '';
+      sheetClose.textContent = T.leave || 'Close';
+      sheetSave.textContent = T.card || 'Save';
+      var snap = function () {
+        var a = $('scene'), b = $('fx'), c = doc.createElement('canvas');
+        c.width = a.width; c.height = a.height;
+        var x = c.getContext('2d');
+        x.fillStyle = '#060914'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(a, 0, 0);
+        x.globalCompositeOperation = 'lighter';
+        x.drawImage(b, 0, 0);
+        return c;
+      };
+      var openSheet = function () {
+        var card = window.WishCard && window.WishCard.make(got, snap());
+        if (!card) return;
+        var url = card.toDataURL('image/png');
+        sheetImg.src = url; sheetSave.href = url;
+        sheet.hidden = false;
+      };
+      $('card').addEventListener('click', openSheet);
+      sheetClose.addEventListener('click', function () { sheet.hidden = true; });
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet.hidden = true; });
+    }
   } else {
     var pre = hash(); if (pre.to || pre.from || pre.m) { form.elements.to.value = pre.to; form.elements.from.value = pre.from; form.elements.m.value = pre.m; }
     F.loop(true);

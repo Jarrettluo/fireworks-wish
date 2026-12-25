@@ -29,12 +29,13 @@
       (T.open ? '' : '<button class="chip" id="tv" type="button">' + e(T.tv) + '</button>') +
       '<button class="chip" id="leave" type="button">' + e(T.leave) + '</button></div>' +
     (T.open ? '<div class="envelope" id="envelope"><p id="who">' + e(T.openSomeone) + '</p><p class="whom" id="whom"></p><button class="btnx" id="light" type="button">' + e(T.light) + '</button></div>' +
-      '<div class="answers"><button class="btnx" id="back" type="button"></button><button class="btnx soft" id="other" type="button">' + e(T.other) + '</button><button class="btnx soft" id="again" type="button">' + e(T.again) + '</button></div>' : '') +
+      '<div class="answers"><div class="answ-main"><button class="btnx" id="card" type="button">' + e(T.card) + '</button><button class="btnx soft" id="back" type="button"></button></div>' +
+      '<div class="answ-links"><button class="lnk" id="other" type="button">' + e(T.other) + '</button><button class="lnk" id="again" type="button">' + e(T.again) + '</button><a class="lnk" id="author" href="' + '/about/?from=fireworks-wish' + '">' + e(T.author) + '</a></div></div>' : '') +
     '<div class="panel" id="panel"><h1 class="ttl">' + e(T.h1) + '</h1><p class="lead">' + e(T.lead) + '</p><form id="form" autocomplete="off"><div class="row">' +
       '<label>' + e(T.l_to) + '<input name="to" maxlength="24" placeholder="' + e(T.ph_to) + '"></label>' +
       '<label class="wide">' + e(T.l_m) + '<input name="m" maxlength="60" placeholder="' + e(T.hello) + '"></label>' +
       '<label>' + e(T.l_from) + '<input name="from" maxlength="24" placeholder="' + e(T.ph_from) + '"></label>' +
       '<div class="go"><button class="btnx" type="submit" id="send">' + e(T.copy) + '</button>' + (T.chat ? '<a class="btnx soft" id="chat" href="#" target="_blank" rel="noopener">' + e(T.chatname) + '</a>' : '') + '</div></div>' +
-      '<p class="under"><span id="out" aria-live="polite"></span><a id="peek" href="#" target="_blank" rel="noopener">' + e(T.peek) + '</a></p></form></div>';
+      '<p class="under"><span id="out" aria-live="polite"></span><span class="under-r"><a id="peek" href="#" target="_blank" rel="noopener">' + e(T.peek) + '</a><a class="about" href="' + '/about/?from=fireworks-wish' + '">' + e(T.author) + '</a></span></p></form></div>';
   window.WISH = T;
 })();

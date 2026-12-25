@@ -42,7 +42,21 @@
   <main class="stage" id="stage"></main>
   <!-- 微信分享卡片的配图：页面里给它一张 300px 以上的真实图片 -->
   <img class="share-img" src="media/card-zh.jpg" alt="" aria-hidden="true">
+
+  <!-- 分享卡片弹层：把这一场烟花存成图（长按或点保存） -->
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true">
+    <div class="sheet-box">
+      <img id="sheet-img" alt="">
+      <p class="sheet-tip" id="sheet-tip"></p>
+      <div class="sheet-acts">
+        <a class="btnx" id="sheet-save" download="fireworks-wish.png" href="#"></a>
+        <button class="btnx soft" id="sheet-close" type="button"></button>
+      </div>
+    </div>
+  </div>
   <script src="texts.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="card.js"></script>
   <script src="page.js"></script>
   <script src="fireworks.js"></script>
   <script src="ui.js"></script>
