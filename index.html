@@ -12,6 +12,26 @@
   <!-- <meta property="og:image" content="https://jarrettluo.github.io/fireworks-wish/media/card.jpg"> -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%86%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // 微信内置浏览器会按用户在微信里设置的字体大小整体缩放网页文字，导致布局错位。
+    // CSS 的 text-size-adjust 压不住，必须通过 WeixinJSBridge 把字号重置为默认档。
+    ;(function () {
+      function resetFontSize() {
+        try {
+          if (window.WeixinJSBridge) {
+            window.WeixinJSBridge.invoke('setFontSizeCallback', { fontSize: 0 })
+            window.WeixinJSBridge.on('menu:setfont', function () {
+              window.WeixinJSBridge.invoke('setFontSizeCallback', { fontSize: 0 })
+            })
+          }
+        } catch (e) { /* 非微信环境，忽略 */ }
+      }
+      if (document.addEventListener) document.addEventListener('WeixinJSBridgeReady', resetFontSize, false)
+      window.addEventListener('load', resetFontSize, false)
+      resetFontSize()
+    })()
+  </script>
+  <script src="fontlock.js"></script>
 </head>
 <body>
   <main class="stage" id="stage"></main>

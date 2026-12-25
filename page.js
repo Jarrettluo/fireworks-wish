@@ -13,7 +13,10 @@
     '<canvas id="scene" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>' +
     '<div class="big" id="big" aria-hidden="true"></div><p class="sr" id="say" aria-live="polite"></p>' +
     '<div class="top"><span class="gap"></span><span id="clock"></span>' +
-      '<button class="chip" id="sound" type="button" aria-pressed="false"><span>' + e(T.soundOn) + '</span></button>' +
+      '<button class="chip icon" id="sound" type="button" aria-pressed="true" aria-label="' + e(T.soundOff) + '" title="' + e(T.soundOff) + '">' +
+        '<svg class="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3l4.2-3.3v11.8L7 14.6H4z"/><path d="m15.6 9.3 4.9 5.4M20.5 9.3l-4.9 5.4"/></svg>' +
+        '<svg class="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3l4.2-3.3v11.8L7 14.6H4z"/><path d="M15.4 9.1a4.2 4.2 0 0 1 0 5.8"/><path d="M18.1 6.4a7.9 7.9 0 0 1 0 11.2"/></svg>' +
+      '</button>' +
       (T.open ? '' : '<button class="chip" id="tv" type="button">' + e(T.tv) + '</button>') +
       '<button class="chip" id="leave" type="button">' + e(T.leave) + '</button></div>' +
     (T.open ? '<div class="envelope" id="envelope"><p id="who">' + e(T.openSomeone) + '</p><p class="whom" id="whom"></p><button class="btnx" id="light" type="button">' + e(T.light) + '</button></div>' +

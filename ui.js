@@ -72,9 +72,20 @@
   });
 
   // ---------- sound ----------
+  // 默认就是打开的；右上角是一个会切换的喇叭图标（有声音=带波纹，静音=打叉）
   var snd = $('sound');
-  function setSound(v) { F.sound.set(v); snd.setAttribute('aria-pressed', String(v)); snd.querySelector('span').textContent = v ? T.soundOff : T.soundOn; }
+  function setSound(v) {
+    F.sound.set(v);
+    snd.setAttribute('aria-pressed', String(v));
+    snd.setAttribute('aria-label', v ? T.soundOff : T.soundOn);
+    snd.setAttribute('title', v ? T.soundOff : T.soundOn);
+  }
   snd.addEventListener('click', function () { setSound(!F.sound.on); });
+  setSound(true);
+  // 浏览器只在用户点过页面后才让放声音：第一次触摸/点击时把 AudioContext 唤醒
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    doc.addEventListener(ev, function () { if (F.sound.on) F.sound.set(true); }, { once: true, passive: true });
+  });
 
   // ---------- countdown ----------
   var midnight = new Date(Y, 0, 1, 0, 0, 0).getTime(), clock = $('clock'), big = $('big'), lastSec = null, lock = null, done = false;
