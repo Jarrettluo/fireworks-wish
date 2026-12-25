@@ -87,9 +87,9 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; }
 @media (prefers-reduced-motion: reduce) { .envelope .btnx { animation: none; } }
 
 /* 微信里点「发送」后的指路浮层：箭头指向右上角「⋯」 */
-.wxguide { position: fixed; z-index: 70; inset: 0; display: flex; flex-direction: column; background: rgba(4,7,16,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.wxguide { position: fixed; z-index: 70; inset: 0; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 34%, rgba(4,7,16,.42), rgba(4,7,16,.78) 78%); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 .wxguide[hidden] { display: none; }
-.wxguide-arrow { align-self: flex-end; width: 112px; height: 112px; margin: 6px 10px 0 0; color: #ffcd78; filter: drop-shadow(0 0 16px rgba(255,205,120,.5)); }
+.wxguide-arrow { align-self: flex-end; width: 124px; height: 124px; margin: 6px 10px 0 0; color: #ffcd78; filter: drop-shadow(0 0 16px rgba(255,205,120,.5)); }
 .wxguide-arrow path { animation: wxguidePulse 1.5s ease-in-out infinite; }
 @keyframes wxguidePulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 .wxguide-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 26px; text-align: center; }

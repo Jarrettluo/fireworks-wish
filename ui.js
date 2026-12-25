@@ -55,7 +55,7 @@
   function tell(t) { out.textContent = t; }
   // 微信 webview 里 navigator.clipboard 常被禁；而且它被拒后是异步回调，到那时用户手势已经过期，
   // execCommand 也会失败。所以微信里直接用同步的 execCommand 路径。
-  function copyText(t, done) {
+  function copyText(t, done, quiet) {
     var fallback = function () {
       var ta = doc.createElement('textarea');
       ta.value = t; ta.setAttribute('readonly', '');
@@ -63,7 +63,7 @@
       doc.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
       var ok = false; try { ok = doc.execCommand('copy'); } catch (e) {}
       doc.body.removeChild(ta);
-      if (ok) done(); else tell(t);
+      if (ok) done(); else if (!quiet) tell(t);
     };
     if (!inWeChat && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
     else fallback();
@@ -129,18 +129,34 @@
     wxgClose.addEventListener('click', hideWxGuide);
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideWxGuide(); });
   }
-  // 跳转落地后把指路层补上（见下面 submit 里的 WXG 标记）
-  try { if (sessionStorage.getItem('wxg') === '1') { sessionStorage.removeItem('wxg'); showWxGuide(); } } catch (err) {}
+
+  // 把地址栏换成这一场烟花的地址，但不刷新页面（烟花和声音继续放）
+  function setShareUrl(v) {
+    var u = link(v);
+    try { history.replaceState(null, '', u); } catch (err) { return; }
+    // 微信 iOS 对 history API 的 URL 变更不敏感：再写一次同样的地址，让它把分享地址刷新过来
+    try { if (inWeChat) history.replaceState(history.state, '', u); } catch (err) {}
+    // 标题同步成「🎆某某送你的烟花」，右上角分享的卡片标题才对
+    var nm = (v.from || '').trim().slice(0, 3);
+    var t = nm ? ('🎆' + nm + '送你的烟花') : document.title;
+    document.title = t;
+    try {
+      var mt = document.querySelector('meta[property="og:title"]');
+      if (mt) mt.setAttribute('content', t);
+      var md = document.querySelector('meta[name="description"]');
+      if (md && v.from) md.setAttribute('content', T.shareFrom.replace('{from}', nm) + '，点开看看');
+    } catch (err) {}
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault(); var v = values();
     if (inWeChat) {
-      // 微信里分享走的永远是「当前页面地址」：只复制不跳转的话，用户点右上角 ⋯ 发出去的
-      // 还是 ?lang=zh 这个空地址（没有 to/by/msg）。所以这里整页跳到带祝福参数的地址，
-      // 落地后再弹指路层 —— 这样「⋯ → 发送给朋友」带出去的就是这一场烟花。
-      copy(v);
-      try { sessionStorage.setItem('wxg', '1'); } catch (err) {}
-      location.replace(link(v));
+      // 微信里分享走「当前页面地址」：把地址换成带 to/by/msg 的祝福链接，再弹指路层。
+      // 用 history.replaceState 而不是 location.replace —— 后者会整页重载，
+      // 烟花要重新开始、声音还得再点一下才能响（佳瑞反馈过「语音和烟花不要停」）。
+      copyText(link(v), function () {}, true);   // 静默复制，不显示「链接已复制」那行
+      setShareUrl(v);
+      showWxGuide();
       return;
     }
     if (canShare) navigator.share({ text: words(v), url: link(v) }).then(function () { tell(T.sent); }, function (err) { if (!err || err.name !== 'AbortError') copy(v); });
