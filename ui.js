@@ -128,10 +128,20 @@
     wxgClose.addEventListener('click', hideWxGuide);
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideWxGuide(); });
   }
+  // 跳转落地后把指路层补上（见下面 submit 里的 WXG 标记）
+  try { if (sessionStorage.getItem('wxg') === '1') { sessionStorage.removeItem('wxg'); showWxGuide(); } } catch (err) {}
 
   form.addEventListener('submit', function (e) {
     e.preventDefault(); var v = values();
-    if (inWeChat) { copy(v); showWxGuide(); return; }
+    if (inWeChat) {
+      // 微信里分享走的永远是「当前页面地址」：只复制不跳转的话，用户点右上角 ⋯ 发出去的
+      // 还是 ?lang=zh 这个空地址（没有 to/by/msg）。所以这里整页跳到带祝福参数的地址，
+      // 落地后再弹指路层 —— 这样「⋯ → 发送给朋友」带出去的就是这一场烟花。
+      copy(v);
+      try { sessionStorage.setItem('wxg', '1'); } catch (err) {}
+      location.replace(link(v));
+      return;
+    }
     if (canShare) navigator.share({ text: words(v), url: link(v) }).then(function () { tell(T.sent); }, function (err) { if (!err || err.name !== 'AbortError') copy(v); });
     else copy(v);
   });
