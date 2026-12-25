@@ -1,7 +1,8 @@
 // Puts the page together in the right language. With a name after the # it is a wish that somebody opens.
 (function () {
   var all = window.WISHES, asked = new URLSearchParams(location.search).get('lang'), root = document.documentElement;
-  var lang = [asked].concat(navigator.languages || [navigator.language]).map(function (l) { return (l || '').slice(0, 2); }).filter(function (l) { return all[l]; })[0] || 'en';
+  // Fork 定制：不带 ?lang 时默认中文（原版按浏览器语言、兜底 en）；?lang=en 等仍可切换。
+  var lang = asked && all[asked] ? asked : 'zh';
   var T = all[lang], h = new URLSearchParams(location.hash.slice(1));
   T.lang = lang; T.open = h.has('to') || h.has('from') || h.has('m');
   T.base = location.href.split(/[?#]/)[0] + (lang === 'en' ? '' : '?lang=' + lang);
