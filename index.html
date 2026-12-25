@@ -8,9 +8,14 @@
   <meta name="theme-color" content="#060914">
   <meta property="og:title" content="🎆 送给你的烟花">
   <meta property="og:description" content="打开链接，点燃引线。开着声音更好。">
-  <!-- 发到线上后，把下面这行的地址填成你的卡片图： -->
-  <!-- <meta property="og:image" content="https://jarrettluo.github.io/fireworks-wish/media/card.jpg"> -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%86%3C/text%3E%3C/svg%3E">
+  <meta property="og:image" content="https://vibecoding.nav4agents.com/fireworks-wish/media/card-zh.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://vibecoding.nav4agents.com/fireworks-wish/media/card-zh.jpg">
+  <link rel="icon" type="image/svg+xml" href="media/favicon.svg">
+  <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <script>
     // 微信内置浏览器会按用户在微信里设置的字体大小整体缩放网页文字，导致布局错位。
@@ -35,6 +40,8 @@
 </head>
 <body>
   <main class="stage" id="stage"></main>
+  <!-- 微信分享卡片的配图：页面里给它一张 300px 以上的真实图片 -->
+  <img class="share-img" src="media/card-zh.jpg" alt="" aria-hidden="true">
   <script src="texts.js"></script>
   <script src="page.js"></script>
   <script src="fireworks.js"></script>

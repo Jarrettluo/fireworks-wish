@@ -7,7 +7,16 @@
   T.lang = lang; T.open = h.has('to') || h.has('from') || h.has('m');
   T.base = location.href.split(/[?#]/)[0] + (lang === 'en' ? '' : '?lang=' + lang);
   root.lang = lang; if (T.open) root.classList.add('is-open');
-  document.title = T.open ? '🎆 ' + T.ogo : T.og;
+  // 分享卡片标题：🎆某某某送你的烟花（名字至多 3 个字）
+  var fromName = (h.get('from') || '').trim().slice(0, 3);
+  document.title = T.open ? '🎆' + (fromName ? fromName + '送你的烟花' : '送你的烟花') : T.og;
+  // 页面里能改的 meta 一并同步（部分环境按 document.title / description 取分享信息）
+  if (T.open) {
+    var mt = document.querySelector('meta[property="og:title"]');
+    if (mt) mt.setAttribute('content', document.title);
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', (fromName ? T.shareFrom.replace('{from}', fromName) : T.shareSomeone) + '，点开看看');
+  }
   function e(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   document.getElementById('stage').innerHTML =
     '<canvas id="scene" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>' +

@@ -146,7 +146,13 @@
     var openForm = function (to) { fill(to, got.to); root.classList.add('answer', 'writing'); F.clear(); F.resize(); show(values()); setTimeout(function () { (to ? form.elements.m : form.elements.to).focus({ preventScroll: true }); }, 60); };
     back.addEventListener('click', function () { openForm(got.from); });
     other.addEventListener('click', function () { openForm(''); });
-    $('again').addEventListener('click', function () { root.classList.remove('writing'); F.clear(); F.resize(); show(got); });
+    // 再看一遍 = 回到最开始（信封 + 点燃引线按钮），重新点一次可以重头放
+    $('again').addEventListener('click', function () {
+      root.classList.remove('writing', 'answer');
+      F.clear(); F.play([]); F.resize(); F.lively(0.35); F.loop(true);
+      lit = false;
+      env.classList.remove('gone');
+    });
   } else {
     var pre = hash(); if (pre.to || pre.from || pre.m) { form.elements.to.value = pre.to; form.elements.from.value = pre.from; form.elements.m.value = pre.m; }
     F.loop(true);

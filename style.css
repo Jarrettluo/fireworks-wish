@@ -73,3 +73,6 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; }
 .chip.lang { text-decoration: none; }
 @media (max-height: 560px) and (min-width: 600px) { .stage { min-height: 420px; } .panel .lead { display: none; } }
 @media (prefers-reduced-motion: reduce) { .envelope .btnx { animation: none; } }
+
+/* 微信分享卡片的配图：页面上不可见，但给抓取器一张 ≥300px 的真实图片（否则卡片图片会裂） */
+.share-img { position: absolute; left: -9999px; top: 0; width: 600px; height: 315px; opacity: 0; pointer-events: none; }
