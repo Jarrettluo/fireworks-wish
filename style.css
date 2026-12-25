@@ -87,5 +87,17 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; }
 @media (max-height: 560px) and (min-width: 600px) { .stage { min-height: 420px; } .panel .lead { display: none; } }
 @media (prefers-reduced-motion: reduce) { .envelope .btnx { animation: none; } }
 
+/* 微信里点「发送」后的指路浮层：箭头指向右上角「⋯」 */
+.wxguide { position: fixed; z-index: 70; inset: 0; display: flex; flex-direction: column; background: rgba(4,7,16,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.wxguide[hidden] { display: none; }
+.wxguide-arrow { align-self: flex-end; width: 112px; height: 112px; margin: 6px 10px 0 0; color: #ffcd78; filter: drop-shadow(0 0 16px rgba(255,205,120,.5)); }
+.wxguide-arrow path { animation: wxguidePulse 1.5s ease-in-out infinite; }
+@keyframes wxguidePulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+.wxguide-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 26px 16vh; text-align: center; }
+.wxguide-t { margin: 0; font-size: 22px; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+.wxguide-sub { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(233,238,247,.7); text-wrap: balance; }
+.wxguide-acts { display: flex; gap: 10px; margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .wxguide-arrow path { animation: none; } }
+
 /* 微信分享卡片的配图：页面上不可见，但给抓取器一张 ≥300px 的真实图片（否则卡片图片会裂） */
 .share-img { position: absolute; left: -9999px; top: 0; width: 600px; height: 315px; opacity: 0; pointer-events: none; }

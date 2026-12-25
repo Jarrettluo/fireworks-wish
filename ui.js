@@ -119,15 +119,42 @@
     sheetImg.src = url; sheetSave.href = url;
     sheet.hidden = false;
   }
+  // ---------- 微信里发送：先复制链接，再弹「点右上角 ⋯」的指路层 ----------
+  // 微信内置浏览器没有可用的分享面板（navigator.share 到不了微信好友），能走的只有两条：
+  // ① 右上角「⋯ → 发送给朋友」（卡片式，最佳） ② 复制链接粘给对方。
+  var wxg = $('wxguide'), wxgT = $('wxguide-t'), wxgSub = $('wxguide-sub'), wxgCopy = $('wxguide-copy'), wxgClose = $('wxguide-close'), wxgV = null;
+  function showWxGuide(v) {
+    if (!wxg) return;
+    wxgV = v;
+    wxgT.textContent = T.wxguide || '';
+    wxgSub.textContent = T.wxguideSub || '';
+    wxgCopy.textContent = T.wxguideCopy || '';
+    wxgClose.textContent = T.leave || 'Close';
+    wxg.hidden = false;
+  }
+  function hideWxGuide() { if (wxg) wxg.hidden = true; }
+  if (wxg) {
+    wxg.addEventListener('click', function (e) { if (e.target === wxg) hideWxGuide(); });
+    wxgClose.addEventListener('click', hideWxGuide);
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideWxGuide(); });
+    wxgCopy.addEventListener('click', function () {
+      copy(wxgV || values());
+      wxgCopy.textContent = '✓ ' + (T.wxguideCopy || '');
+      setTimeout(function () { wxgCopy.textContent = T.wxguideCopy || ''; }, 1800);
+    });
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault(); var v = values();
+    if (inWeChat) { copy(v); showWxGuide(v); return; }
     if (canShare) navigator.share({ text: words(v), url: link(v) }).then(function () { tell(T.sent); }, function (err) { if (!err || err.name !== 'AbortError') copy(v); });
     else copy(v);
   });
   var chatBtn = $('chat');
   if (chatBtn) chatBtn.addEventListener('click', function () { chatBtn.href = chat(values()); });
   $('peek').addEventListener('click', function () { this.href = link(values()); });
-  if (canShare) $('send').textContent = T.send;
+  // 微信里这个按钮不再是「复制链接」，而是「发送」→ 复制 + 弹出右上角指路层
+  if (canShare || inWeChat) $('send').textContent = T.send;
   var typing;
   form.addEventListener('input', function (e) {
     tell(''); clearTimeout(typing);

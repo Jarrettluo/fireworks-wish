@@ -57,6 +57,24 @@
       </div>
     </div>
   </div>
+
+  <!-- 微信里点「发送」后的指路浮层：微信内没有可用的分享面板，只能引用户去点右上角「⋯」 -->
+  <div class="wxguide" id="wxguide" hidden role="dialog" aria-modal="true" aria-labelledby="wxguide-t">
+    <svg class="wxguide-arrow" viewBox="0 0 110 110" aria-hidden="true">
+      <g class="wxguide-ptr" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 104C32 54 58 32 92 24"/><path d="M73 13L94 24L79 42"/>
+      </g>
+      <g fill="currentColor"><circle cx="82" cy="9" r="3.4"/><circle cx="93" cy="9" r="3.4"/><circle cx="104" cy="9" r="3.4"/></g>
+    </svg>
+    <div class="wxguide-box">
+      <p class="wxguide-t" id="wxguide-t"></p>
+      <p class="wxguide-sub" id="wxguide-sub"></p>
+      <div class="wxguide-acts">
+        <button class="btnx soft" id="wxguide-copy" type="button"></button>
+        <button class="btnx soft" id="wxguide-close" type="button"></button>
+      </div>
+    </div>
+  </div>
   <script src="texts.js"></script>
   <script src="qrcode.js"></script>
   <script src="card.js"></script>
