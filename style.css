@@ -75,7 +75,7 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; }
 .sheet-box { display: flex; flex-direction: column; align-items: center; gap: 14px; max-height: 100%; }
 .sheet-box img { display: block; max-height: 66vh; max-width: 84vw; border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .sheet-tip { margin: 0; font-size: 13.5px; color: rgba(233,238,247,.62); text-align: center; }
-.sheet-acts { display: flex; gap: 10px; }
+.sheet-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 @media (max-width: 860px) {
   .row { grid-template-columns: 1fr 1fr; } .row .wide { grid-column: 1 / -1; order: 3; } .row .go { grid-column: 1 / -1; order: 4; } .go .btnx { flex: 1; }
   .panel { padding: 17px 16px 13px; border-radius: 24px; bottom: max(14px, env(safe-area-inset-bottom)); width: calc(100% - 20px); }

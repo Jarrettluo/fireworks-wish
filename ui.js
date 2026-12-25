@@ -154,30 +154,62 @@
       env.classList.remove('gone');
     });
 
-    // 分享卡片：把当前这一幕合成为一张 9:16 图，带二维码
-    var sheet = $('sheet'), sheetImg = $('sheet-img'), sheetTip = $('sheet-tip'), sheetSave = $('sheet-save'), sheetClose = $('sheet-close');
+    // 分享：用烟花写出祝福那一帧的截图做卡片（底部补署名 + 二维码），引导发朋友圈
+    var sheet = $('sheet'), sheetImg = $('sheet-img'), sheetTip = $('sheet-tip'), sheetSave = $('sheet-save'), sheetCopy = $('sheet-copy'), sheetClose = $('sheet-close');
     if (sheet) {
       sheetTip.textContent = T.cardhint || '';
       sheetClose.textContent = T.leave || 'Close';
-      sheetSave.textContent = T.card || 'Save';
-      var snap = function () {
+      sheetSave.textContent = T.cardsave || 'Save image';
+      if (sheetCopy) sheetCopy.textContent = T.cardcopy || 'Copy caption';
+      // 挑一张：优先"祝福语"那一句（m），没有就用 to
+      var pickShot = function () {
+        var list = F.shots || [], best = null;
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          if (!c.canvas) continue;
+          if (c.text === (got.m || hello)) best = c;
+          if (!best) best = c;
+        }
+        return best;
+      };
+      // 还没截到峰值帧时，用当前画面兜底（保证按钮任何时候都有反应）
+      var liveShot = function () {
         var a = $('scene'), b = $('fx'), c = doc.createElement('canvas');
-        c.width = a.width; c.height = a.height;
+        c.width = b.width; c.height = b.height;
         var x = c.getContext('2d');
         x.fillStyle = '#060914'; x.fillRect(0, 0, c.width, c.height);
-        x.drawImage(a, 0, 0);
-        x.globalCompositeOperation = 'lighter';
-        x.drawImage(b, 0, 0);
-        return c;
+        x.drawImage(a, 0, 0); x.globalCompositeOperation = 'lighter'; x.drawImage(b, 0, 0);
+        var d = F.dims || { w: 390, h: 844, D: 1 };
+        return { canvas: c, w: d.w, h: d.h, D: d.D, focus: F.focus || 0, text: '' };
       };
       var openSheet = function () {
-        var card = window.WishCard && window.WishCard.make(got, snap());
+        var shot = pickShot() || liveShot();
+        var card = window.WishCard && window.WishCard.make(got, shot);
         if (!card) return;
-        var url = card.toDataURL('image/png');
+        var url = card.toDataURL('image/jpeg', 0.95);
         sheetImg.src = url; sheetSave.href = url;
         sheet.hidden = false;
       };
       $('card').addEventListener('click', openSheet);
+      // 复制文案：微信 webview 里 navigator.clipboard 常被禁，退回到选区复制
+      function copyText(t, done) {
+        var fallback = function () {
+          var ta = doc.createElement('textarea');
+          ta.value = t; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          doc.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+          var ok = false; try { ok = doc.execCommand('copy'); } catch (e) {}
+          doc.body.removeChild(ta);
+          if (ok) done(); else tell(t);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
+        else fallback();
+      }
+      if (sheetCopy) sheetCopy.addEventListener('click', function () {
+        var cap = (T.cardtext || '') + '\n' + link(got);
+        var done = function () { sheetCopy.textContent = '✓ ' + (T.cardcopy || ''); setTimeout(function () { sheetCopy.textContent = T.cardcopy || 'Copy caption'; }, 1800); };
+        copyText(cap, done);
+      });
       sheetClose.addEventListener('click', function () { sheet.hidden = true; });
       sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
       doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet.hidden = true; });

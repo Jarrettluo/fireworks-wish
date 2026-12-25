@@ -215,6 +215,23 @@
     return best;
   }
   var wordBox = null;
+  // 每一句字写到最满的那一帧就定格一张（场景 + 烟花合成），给"保存图片 / 发朋友圈"用
+  var peak = { cur: null, list: [] };
+  function grabPeak() {
+    var cur = peak.cur;
+    if (!cur || cur.canvas) return;
+    var c = doc.createElement('canvas'); c.width = fxC.width; c.height = fxC.height;
+    var x = c.getContext('2d');
+    x.fillStyle = '#060914'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(sceneC, 0, 0);
+    x.globalCompositeOperation = 'lighter';
+    x.drawImage(fxC, 0, 0);
+    cur.canvas = c;
+    cur.focus = wordBox ? (wordBox[0] + wordBox[1]) / 2 * D : null;
+    cur.w = W; cur.h = H; cur.D = D;
+    peak.list.push(cur);
+    if (peak.list.length > 8) peak.list.shift();
+  }
   function points(line, f, cx, cy, budget) {
     var q = 1, w = Math.ceil(measure(line, f) + f * 0.5), h = Math.ceil(f * 1.5);
     tc.width = w; tc.height = h; tx2.font = '600 ' + f + 'px ' + FONT; tx2.textBaseline = 'middle'; tx2.textAlign = 'center'; tx2.fillStyle = '#fff';
@@ -237,8 +254,11 @@
     return { top: top, bottom: Math.max(bottom, top + 90), w: Math.min(W * 0.9, 1040) };
   }
   // Writes a text in the sky: one rocket per line, and every spark flies to its own place in a letter.
+  var currentWord = '';
   function write(text, c, hold, delay, instant) {
     if (!text) return 0;
+    currentWord = text;
+    peak.cur = { text: text, base: letters.length, n: 0, since: time, canvas: null };
     var z = zone(), l = layout(text, z.w, (z.bottom - z.top) * 0.86), total = l.lines.length * l.f * 1.04, y = (z.top + z.bottom) / 2 - total / 2 + l.f * 0.52;
     var budget = (W < 700 ? 620 : 980) / l.lines.length;
     wordBox = [y - l.f * 0.6, y - l.f * 0.6 + total];
@@ -348,6 +368,13 @@
       g3.addColorStop(0, 'rgba(' + lc + ',' + la.toFixed(3) + ')'); g3.addColorStop(1, 'rgba(' + lc + ',0)'); lx.fillStyle = g3; lx.fillRect(0, ground - 120, W, H);
     }
     if (any) { lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mask, 0, 0); c.drawImage(light, 0, 0, W, H); }
+    // 记下这一句字"到齐并停住"那一刻的画面
+    var cur = peak.cur;
+    if (cur && !cur.canvas) {
+      var cnt = letters.length - cur.base;
+      if (cnt > cur.n) { cur.n = cnt; cur.since = time; }
+      else if (cur.n > 30 && time - cur.since > 0.5) grabPeak();
+    }
     // the sky once more, upside down in the ice
     var lh = Math.min(lakeBottom, H) - lakeTop, strips = 12;
     c.save(); c.beginPath(); c.moveTo(0, lakeTop); c.lineTo(W, lakeTop); for (var bx = W; bx >= 0; bx -= 40) c.lineTo(bx, bankY(bx, bankAt, unit) - 1); c.lineTo(0, bankY(0, bankAt, unit) - 1); c.closePath(); c.clip();
@@ -444,7 +471,7 @@
   var api = window.Fireworks = {
     play: play, write: write, launch: launch, salvo: salvo, sound: sound, step: step, clean: clean, resize: resize,
     colors: { GOLD: GOLD, WHITE: WHITE, RED: RED, BLUE: BLUE, PINK: PINK, MINT: MINT, VIOLET: VIOLET, AMBER: AMBER },
-    loop: function (v) { looping = v; }, lively: function (v) { lively = v; }, clear: function () { letters.forEach(function (l) { l.hold = 0; }); shells = shells.filter(function (q) { return !q.then; }); }, get time() { return time; }, get size() { return [W, H, ground]; }
+    loop: function (v) { looping = v; }, lively: function (v) { lively = v; }, get word() { return currentWord; }, get words() { return letters.length; }, clear: function () { letters.forEach(function (l) { l.hold = 0; }); shells = shells.filter(function (q) { return !q.then; }); }, get time() { return time; }, get size() { return [W, H, ground]; }, get shots() { return peak.list; }, resetShots: function () { peak.list = []; peak.cur = null; }, get focus() { return wordBox ? (wordBox[0] + wordBox[1]) / 2 * D : 0; }, get dims() { return { w: W, h: H, D: D }; }
   };
   resize();
   if (window.ResizeObserver) { var tmo; new ResizeObserver(function () { clearTimeout(tmo); tmo = setTimeout(function () { var b = sceneC.parentNode.getBoundingClientRect(); if (Math.round(b.width) !== W || Math.abs(Math.round(b.height) - H) > 90) resize(); }, 120); }).observe(sceneC.parentNode); }
