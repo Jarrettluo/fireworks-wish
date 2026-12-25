@@ -43,7 +43,7 @@
       '<label>' + e(T.l_to) + '<input name="to" maxlength="24" placeholder="' + e(T.ph_to) + '"></label>' +
       '<label class="wide">' + e(T.l_m) + '<input name="m" maxlength="60" placeholder="' + e(T.hello) + '"></label>' +
       '<label>' + e(T.l_from) + '<input name="from" maxlength="24" placeholder="' + e(T.ph_from) + '"></label>' +
-      '<div class="go"><button class="btnx" type="submit" id="send">' + e(T.copy) + '</button><button class="btnx soft" id="poster" type="button">' + e(T.poster || T.card) + '</button>' + (T.chat ? '<a class="btnx soft" id="chat" href="#" target="_blank" rel="noopener">' + e(T.chatname) + '</a>' : '') + '</div></div>' +
+      '<div class="go"><button class="btnx" type="submit" id="send">' + e(T.copy) + '</button>' + (T.chat ? '<a class="btnx soft" id="chat" href="#" target="_blank" rel="noopener">' + e(T.chatname) + '</a>' : '') + '</div></div>' +
       '<p class="under"><span id="out" aria-live="polite"></span><span class="under-r"><a id="peek" href="#" target="_blank" rel="noopener">' + e(T.peek) + '</a><a class="about" href="' + '/about/?from=fireworks-wish' + '">' + e(T.author) + '</a></span></p></form></div>';
   window.WISH = T;
 })();

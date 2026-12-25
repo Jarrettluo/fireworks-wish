@@ -75,20 +75,12 @@
   // ---------- share card (poster) ----------
   // 微信里外链不能直接转成好友卡片：iOS 点「发送」没反应（系统分享面板被微信摘掉，
   // navigator.share 也到不了微信好友），安卓只能把链接拷出去。所以统一改走「存图 / 复制文案」。
-  var sheet = $('sheet'), sheetImg = $('sheet-img'), sheetTip = $('sheet-tip'), sheetSave = $('sheet-save'), sheetCopy = $('sheet-copy'), sheetClose = $('sheet-close'), sheetLink = '';
+  // 播放完的分享卡：只显示图片 + 一行提示词（点空白处关闭）
+  var sheet = $('sheet'), sheetImg = $('sheet-img'), sheetTip = $('sheet-tip'), sheetLink = '';
   if (sheet) {
     sheetTip.textContent = T.cardhint || '';
-    sheetClose.textContent = T.leave || 'Close';
-    sheetSave.textContent = T.cardsave || 'Save image';
-    if (sheetCopy) sheetCopy.textContent = T.cardcopy || 'Copy caption';
-    sheetClose.addEventListener('click', function () { sheet.hidden = true; });
     sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet.hidden = true; });
-    if (sheetCopy) sheetCopy.addEventListener('click', function () {
-      var cap = (T.cardtext || '') + '\n' + (sheetLink || link({}));
-      var done = function () { sheetCopy.textContent = '✓ ' + (T.cardcopy || ''); setTimeout(function () { sheetCopy.textContent = T.cardcopy || 'Copy caption'; }, 1800); };
-      copyText(cap, done);
-    });
   }
   // 还没截到峰值帧时，用当前画面兜底（保证按钮任何时候都有反应）
   function liveShot() {
@@ -116,19 +108,17 @@
     var card = window.WishCard && window.WishCard.make({ to: v.to, from: v.from, m: v.m, link: sheetLink }, pickShot(v) || liveShot());
     if (!card) return;
     var url = card.toDataURL('image/jpeg', 0.95);
-    sheetImg.src = url; sheetSave.href = url;
+    sheetImg.src = url;
     sheet.hidden = false;
   }
   // ---------- 微信里发送：先复制链接，再弹「点右上角 ⋯」的指路层 ----------
   // 微信内置浏览器没有可用的分享面板（navigator.share 到不了微信好友），能走的只有两条：
   // ① 右上角「⋯ → 发送给朋友」（卡片式，最佳） ② 复制链接粘给对方。
-  var wxg = $('wxguide'), wxgT = $('wxguide-t'), wxgSub = $('wxguide-sub'), wxgCopy = $('wxguide-copy'), wxgClose = $('wxguide-close'), wxgV = null;
-  function showWxGuide(v) {
+  var wxg = $('wxguide'), wxgT = $('wxguide-t'), wxgSub = $('wxguide-sub'), wxgClose = $('wxguide-close');
+  function showWxGuide() {
     if (!wxg) return;
-    wxgV = v;
     wxgT.textContent = T.wxguide || '';
     wxgSub.textContent = T.wxguideSub || '';
-    wxgCopy.textContent = T.wxguideCopy || '';
     wxgClose.textContent = T.leave || 'Close';
     wxg.hidden = false;
   }
@@ -137,16 +127,11 @@
     wxg.addEventListener('click', function (e) { if (e.target === wxg) hideWxGuide(); });
     wxgClose.addEventListener('click', hideWxGuide);
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideWxGuide(); });
-    wxgCopy.addEventListener('click', function () {
-      copy(wxgV || values());
-      wxgCopy.textContent = '✓ ' + (T.wxguideCopy || '');
-      setTimeout(function () { wxgCopy.textContent = T.wxguideCopy || ''; }, 1800);
-    });
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault(); var v = values();
-    if (inWeChat) { copy(v); showWxGuide(v); return; }
+    if (inWeChat) { copy(v); showWxGuide(); return; }
     if (canShare) navigator.share({ text: words(v), url: link(v) }).then(function () { tell(T.sent); }, function (err) { if (!err || err.name !== 'AbortError') copy(v); });
     else copy(v);
   });
@@ -253,7 +238,6 @@
   } else {
     var pre = hash(); if (pre.to || pre.from || pre.m) { form.elements.to.value = pre.to; form.elements.from.value = pre.from; form.elements.m.value = pre.m; }
     F.loop(true);
-    var poster = $('poster'); if (poster) poster.addEventListener('click', function () { openPoster(values()); });
     var first = function () { show(values()); };
     if (doc.fonts && doc.fonts.load) Promise.race([doc.fonts.load('600 80px Geist', hello), new Promise(function (ok) { setTimeout(ok, 1200); })]).then(first, first); else first();
   }
