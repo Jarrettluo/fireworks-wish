@@ -73,7 +73,8 @@
     x.fillText(date, PAD, CH - PAD - 16);
 
     // 二维码 + 上面那行说明（避免和码框叠在一起）
-    qrTo(x, (T.base || location.href.split(/[?#]/)[0]), qx, qy, qs);
+    // 二维码指向这一场烟花的链接（带 to/by/msg）；没传就用当前页地址
+    qrTo(x, (v.link || T.base || location.href.split(/[?#]/)[0]), qx, qy, qs);
     if ('letterSpacing' in x) x.letterSpacing = '1px';
     x.textAlign = 'right'; x.fillStyle = 'rgba(233,238,247,.58)'; x.font = sans(25, 500);
     x.fillText(T.cardq || '', qx + qs, qy - 34);

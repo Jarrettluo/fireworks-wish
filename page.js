@@ -3,12 +3,20 @@
   var all = window.WISHES, asked = new URLSearchParams(location.search).get('lang'), root = document.documentElement;
   // Fork 定制：不带 ?lang 时默认中文（原版按浏览器语言、兜底 en）；?lang=en 等仍可切换。
   var lang = asked && all[asked] ? asked : 'zh';
-  var T = all[lang], h = new URLSearchParams(location.hash.slice(1));
-  T.lang = lang; T.open = h.has('to') || h.has('from') || h.has('m');
-  T.base = location.href.split(/[?#]/)[0] + (lang === 'en' ? '' : '?lang=' + lang);
+  // 祝福内容优先从 ?to=&by=&msg= 读：微信转发 / 复制链接时会把 # 之后整段丢掉，
+  // iOS 的分享扩展也解不出带 # 的地址。参数名避开微信自己会追加的 from / isappinstalled。
+  // 旧的 #to=...&from=...&m=... 链接继续兼容，老链接不会失效。
+  var sp = new URLSearchParams(location.search), hp = new URLSearchParams(location.hash.slice(1));
+  function param(k, k2) { var v = sp.get(k); return v === null || v === '' ? hp.get(k2 || k) : v; }
+  var raw = { to: param('to') || '', from: param('by', 'from') || '', m: param('msg', 'm') || '' };
+  window.WISH_RAW = raw;
+  var T = all[lang];
+  T.lang = lang; T.open = !!(raw.to || raw.from || raw.m);
+  // 语言也进查询串：本站默认中文，en 不带参数会被当成 zh。
+  T.base = location.origin + location.pathname + '?lang=' + lang;
   root.lang = lang; if (T.open) root.classList.add('is-open');
   // 分享卡片标题：🎆某某某送你的烟花（名字至多 3 个字）
-  var fromName = (h.get('from') || '').trim().slice(0, 3);
+  var fromName = raw.from.trim().slice(0, 3);
   document.title = T.open ? '🎆' + (fromName ? fromName + '送你的烟花' : '送你的烟花') : T.og;
   // 页面里能改的 meta 一并同步（部分环境按 document.title / description 取分享信息）
   if (T.open) {
@@ -35,7 +43,7 @@
       '<label>' + e(T.l_to) + '<input name="to" maxlength="24" placeholder="' + e(T.ph_to) + '"></label>' +
       '<label class="wide">' + e(T.l_m) + '<input name="m" maxlength="60" placeholder="' + e(T.hello) + '"></label>' +
       '<label>' + e(T.l_from) + '<input name="from" maxlength="24" placeholder="' + e(T.ph_from) + '"></label>' +
-      '<div class="go"><button class="btnx" type="submit" id="send">' + e(T.copy) + '</button>' + (T.chat ? '<a class="btnx soft" id="chat" href="#" target="_blank" rel="noopener">' + e(T.chatname) + '</a>' : '') + '</div></div>' +
+      '<div class="go"><button class="btnx" type="submit" id="send">' + e(T.copy) + '</button><button class="btnx soft" id="poster" type="button">' + e(T.poster || T.card) + '</button>' + (T.chat ? '<a class="btnx soft" id="chat" href="#" target="_blank" rel="noopener">' + e(T.chatname) + '</a>' : '') + '</div></div>' +
       '<p class="under"><span id="out" aria-live="polite"></span><span class="under-r"><a id="peek" href="#" target="_blank" rel="noopener">' + e(T.peek) + '</a><a class="about" href="' + '/about/?from=fireworks-wish' + '">' + e(T.author) + '</a></span></p></form></div>';
   window.WISH = T;
 })();

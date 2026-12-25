@@ -40,7 +40,9 @@
 </head>
 <body>
   <main class="stage" id="stage"></main>
-  <!-- 微信分享卡片的配图：页面里给它一张 300px 以上的真实图片 -->
+  <!-- 微信分享卡片的配图：微信只认页面里第一张 ≥300px 的图，而且卡片缩略图是方形，
+       所以先放一张 500×500 的方图（#wx_pic），横版 OG 图留给其它平台 -->
+  <img class="share-img wx-pic" id="wx_pic" src="media/wx-pic.jpg" alt="" aria-hidden="true">
   <img class="share-img" src="media/card-zh.jpg" alt="" aria-hidden="true">
 
   <!-- 分享卡片弹层：把这一场烟花存成图（长按或点保存） -->

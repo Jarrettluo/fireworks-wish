@@ -5,11 +5,14 @@
   var $ = function (id) { return doc.getElementById(id); };
   var now = new Date(), Y = now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear(), year = String(Y);
   var form = $('form'), panel = $('panel'), out = $('out'), say = $('say');
-  var hello = T.hello, touch = matchMedia('(hover: none)').matches, canShare = !!navigator.share && touch;
+  var hello = T.hello, touch = matchMedia('(hover: none)').matches;
+  var inWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  // 微信内置浏览器不给外链开系统分享面板（点了也到不了微信好友），这里只走页内复制 / 图片
+  var canShare = !inWeChat && !!navigator.share && touch;
 
   function hash() {
-    var h = new URLSearchParams(location.hash.replace(/^#/, ''));
-    return { to: F.clean(h.get('to'), 24), from: F.clean(h.get('from'), 24), m: F.clean(h.get('m'), 60) };
+    var r = window.WISH_RAW || {}, h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    return { to: F.clean(r.to || h.get('to'), 24), from: F.clean(r.from || h.get('from'), 24), m: F.clean(r.m || h.get('m'), 60) };
   }
   function values() {
     var f = form.elements;
@@ -28,11 +31,13 @@
   }
 
   // ---------- the link ----------
+  // 祝福写在查询串里（?lang=&to=&by=&msg=），不放在 # 后面：微信转发 / 复制链接时会把 # 之后整段丢掉，
+  // iOS 的分享扩展也解析不出带 # 的地址。参数避开 from（微信会自己追加 from=singlemessage 之类）。
   function link(v) {
     var h = new URLSearchParams();
-    if (v.to) h.set('to', v.to); if (v.from) h.set('from', v.from); if (v.m && v.m !== hello) h.set('m', v.m);
-    var q = h.toString().replace(/\+/g, '%20');
-    return (T.base || location.origin + T.home + 'open/') + (q ? '#' + q : '');
+    h.set('lang', T.lang || 'zh');
+    if (v.to) h.set('to', v.to); if (v.from) h.set('by', v.from); if (v.m && v.m !== hello) h.set('msg', v.m);
+    return location.origin + location.pathname + '?' + h.toString().replace(/\+/g, '%20');
   }
   // Puts a name in a sentence; in Japanese a name that already has an honorific does not get a second one.
   function name(line, key, n) {
@@ -47,9 +52,72 @@
     return 'https://wa.me/?text=' + t + '%20' + u;
   }
   function tell(t) { out.textContent = t; }
+  // 微信 webview 里 navigator.clipboard 常被禁；而且它被拒后是异步回调，到那时用户手势已经过期，
+  // execCommand 也会失败。所以微信里直接用同步的 execCommand 路径。
+  function copyText(t, done) {
+    var fallback = function () {
+      var ta = doc.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      doc.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+      var ok = false; try { ok = doc.execCommand('copy'); } catch (e) {}
+      doc.body.removeChild(ta);
+      if (ok) done(); else tell(t);
+    };
+    if (!inWeChat && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
+    else fallback();
+  }
   function copy(v) {
     var u = link(v);
-    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { tell(T.copied); }, function () { tell(u); });
+    copyText(u, function () { tell(T.copied); });
+  }
+
+  // ---------- share card (poster) ----------
+  // 微信里外链不能直接转成好友卡片：iOS 点「发送」没反应（系统分享面板被微信摘掉，
+  // navigator.share 也到不了微信好友），安卓只能把链接拷出去。所以统一改走「存图 / 复制文案」。
+  var sheet = $('sheet'), sheetImg = $('sheet-img'), sheetTip = $('sheet-tip'), sheetSave = $('sheet-save'), sheetCopy = $('sheet-copy'), sheetClose = $('sheet-close'), sheetLink = '';
+  if (sheet) {
+    sheetTip.textContent = T.cardhint || '';
+    sheetClose.textContent = T.leave || 'Close';
+    sheetSave.textContent = T.cardsave || 'Save image';
+    if (sheetCopy) sheetCopy.textContent = T.cardcopy || 'Copy caption';
+    sheetClose.addEventListener('click', function () { sheet.hidden = true; });
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet.hidden = true; });
+    if (sheetCopy) sheetCopy.addEventListener('click', function () {
+      var cap = (T.cardtext || '') + '\n' + (sheetLink || link({}));
+      var done = function () { sheetCopy.textContent = '✓ ' + (T.cardcopy || ''); setTimeout(function () { sheetCopy.textContent = T.cardcopy || 'Copy caption'; }, 1800); };
+      copyText(cap, done);
+    });
+  }
+  // 还没截到峰值帧时，用当前画面兜底（保证按钮任何时候都有反应）
+  function liveShot() {
+    var a = $('scene'), b = $('fx'), c = doc.createElement('canvas');
+    c.width = b.width; c.height = b.height;
+    var x = c.getContext('2d');
+    x.fillStyle = '#060914'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(a, 0, 0); x.globalCompositeOperation = 'lighter'; x.drawImage(b, 0, 0);
+    var d = F.dims || { w: 390, h: 844, D: 1 };
+    return { canvas: c, w: d.w, h: d.h, D: d.D, focus: F.focus || 0, text: '' };
+  }
+  // 挑一张：优先「祝福语」那一句（m），没有就用最近的一张
+  function pickShot(v) {
+    var list = F.shots || [], best = null;
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i].canvas) continue;
+      if (list[i].text === (v.m || hello)) best = list[i];
+      if (!best) best = list[i];
+    }
+    return best;
+  }
+  function openPoster(v) {
+    if (!sheet) return;
+    sheetLink = link(v);
+    var card = window.WishCard && window.WishCard.make({ to: v.to, from: v.from, m: v.m, link: sheetLink }, pickShot(v) || liveShot());
+    if (!card) return;
+    var url = card.toDataURL('image/jpeg', 0.95);
+    sheetImg.src = url; sheetSave.href = url;
+    sheet.hidden = false;
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault(); var v = values();
@@ -154,69 +222,11 @@
       env.classList.remove('gone');
     });
 
-    // 分享：用烟花写出祝福那一帧的截图做卡片（底部补署名 + 二维码），引导发朋友圈
-    var sheet = $('sheet'), sheetImg = $('sheet-img'), sheetTip = $('sheet-tip'), sheetSave = $('sheet-save'), sheetCopy = $('sheet-copy'), sheetClose = $('sheet-close');
-    if (sheet) {
-      sheetTip.textContent = T.cardhint || '';
-      sheetClose.textContent = T.leave || 'Close';
-      sheetSave.textContent = T.cardsave || 'Save image';
-      if (sheetCopy) sheetCopy.textContent = T.cardcopy || 'Copy caption';
-      // 挑一张：优先"祝福语"那一句（m），没有就用 to
-      var pickShot = function () {
-        var list = F.shots || [], best = null;
-        for (var i = 0; i < list.length; i++) {
-          var c = list[i];
-          if (!c.canvas) continue;
-          if (c.text === (got.m || hello)) best = c;
-          if (!best) best = c;
-        }
-        return best;
-      };
-      // 还没截到峰值帧时，用当前画面兜底（保证按钮任何时候都有反应）
-      var liveShot = function () {
-        var a = $('scene'), b = $('fx'), c = doc.createElement('canvas');
-        c.width = b.width; c.height = b.height;
-        var x = c.getContext('2d');
-        x.fillStyle = '#060914'; x.fillRect(0, 0, c.width, c.height);
-        x.drawImage(a, 0, 0); x.globalCompositeOperation = 'lighter'; x.drawImage(b, 0, 0);
-        var d = F.dims || { w: 390, h: 844, D: 1 };
-        return { canvas: c, w: d.w, h: d.h, D: d.D, focus: F.focus || 0, text: '' };
-      };
-      var openSheet = function () {
-        var shot = pickShot() || liveShot();
-        var card = window.WishCard && window.WishCard.make(got, shot);
-        if (!card) return;
-        var url = card.toDataURL('image/jpeg', 0.95);
-        sheetImg.src = url; sheetSave.href = url;
-        sheet.hidden = false;
-      };
-      $('card').addEventListener('click', openSheet);
-      // 复制文案：微信 webview 里 navigator.clipboard 常被禁，退回到选区复制
-      function copyText(t, done) {
-        var fallback = function () {
-          var ta = doc.createElement('textarea');
-          ta.value = t; ta.setAttribute('readonly', '');
-          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-          doc.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
-          var ok = false; try { ok = doc.execCommand('copy'); } catch (e) {}
-          doc.body.removeChild(ta);
-          if (ok) done(); else tell(t);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
-        else fallback();
-      }
-      if (sheetCopy) sheetCopy.addEventListener('click', function () {
-        var cap = (T.cardtext || '') + '\n' + link(got);
-        var done = function () { sheetCopy.textContent = '✓ ' + (T.cardcopy || ''); setTimeout(function () { sheetCopy.textContent = T.cardcopy || 'Copy caption'; }, 1800); };
-        copyText(cap, done);
-      });
-      sheetClose.addEventListener('click', function () { sheet.hidden = true; });
-      sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
-      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet.hidden = true; });
-    }
+    $('card').addEventListener('click', openPoster);
   } else {
     var pre = hash(); if (pre.to || pre.from || pre.m) { form.elements.to.value = pre.to; form.elements.from.value = pre.from; form.elements.m.value = pre.m; }
     F.loop(true);
+    var poster = $('poster'); if (poster) poster.addEventListener('click', function () { openPoster(values()); });
     var first = function () { show(values()); };
     if (doc.fonts && doc.fonts.load) Promise.race([doc.fonts.load('600 80px Geist', hello), new Promise(function (ok) { setTimeout(ok, 1200); })]).then(first, first); else first();
   }
